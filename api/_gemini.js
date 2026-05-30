@@ -18,22 +18,23 @@ async function callGemini({ system, messages, maxTokens = 1024, apiKey }) {
     parts: [{ text: String(m.content ?? '') }]
   }));
 
-  const body = {
-    contents,
-    generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 }
-  };
-  if (system) body.systemInstruction = { parts: [{ text: system }] };
+  const baseBody = { contents };
+  if (system) baseBody.systemInstruction = { parts: [{ text: system }] };
 
   let lastErr = '';
   for (const model of GEMINI_MODELS) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      // 2.5 계열은 'thinking'이 maxOutputTokens를 갉아먹어 답이 중간에 잘린다 → thinking 끄기.
+      const generationConfig = { maxOutputTokens: maxTokens, temperature: 0.7 };
+      if (!model.includes('2.0')) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      const reqBody = { ...baseBody, generationConfig };
       let res;
       try {
         res = await fetch(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify(reqBody)
         });
       } catch (e) {
         lastErr = `네트워크 오류: ${e.message}`;
