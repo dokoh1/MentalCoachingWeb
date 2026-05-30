@@ -1,0 +1,12 @@
+{
+  "name": "mental-coach-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "운동선수용 AI 멘탈 트레이닝 — Gemini 백엔드 프록시 버전",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
